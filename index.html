@@ -116,6 +116,22 @@
         transform: scale(1.05);
       }
 
+      .input-group select {
+        width: 100%;
+        padding: 0.5rem;
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        font-size: 1rem;
+        color: var(--foreground);
+        background-color: var(--input);
+        transition: border-color 0.3s ease, transform 0.3s ease;
+      }
+      .input-group select:focus {
+        border-color: var(--highlight);
+        outline: none;
+        transform: scale(1.05);
+      }
+
       /* Button styles */
       .button {
         display: inline-block;
@@ -240,31 +256,107 @@
       let dm16 = 0;
       let dnmm14 = 0;
       let depth = 0;
-      let tps = 0;
+      let datk = 0;
+      let ald = 0;
+      let vsl = 0;
+      let isl = 0;
+      let transportType = "als";
+      let troopType = "smlp";
 
+      // Mine FD
       let m16Strips = 0;
       let nmmStrips = 0;
-      let pureNmmStrips = 0;
-      let mixedStrip = 0;
+      let atkStrips = 0;
+      let mixedTWOStrips = 0;
+      let atkTWOStrips = 0;
       let totalStrips = 0;
       let numberOfNmm = 0;
       let numberOfM16 = 0;
+      let numberOfatk = 0;
+
+      //SOP Stores
       let saip = 0;
       let markedTape = 0;
-      let unmarkedTape = 0;
       let tapingPin = 0;
+
+      // Marking Stores
       let perimeter = 0;
       let laip = 0;
       let barbedWire = 0;
       let barbedWireRolls = 0;
       let perimeterSign = 0;
       let bindingWire = 0;
+
+      // Navigation Stores
+      let safetyLane = 0;
       let guideTape = 0;
       let returnGuideTape = 0;
-      let safetyLane = 0;
       let totalUnmarkedTape = 0;
-      let navigationTapingPin = 0;
-      let timeNoOfDays = 0;
+      let saipNavigation = 0;
+
+      // Night Sign Board
+      let ssm = 0;
+      let esm = 0;
+      let alarm_post = 1;
+      let rest_area = 1;
+      let regimental_aid_post = 1;
+      let store_dump = 1;
+      let vehicle_waiting_area = 1;
+      let mine_dump = 1;
+      let spare_sign_board = 3;
+      let total_sign_board = 0;
+
+      //Balance Stores
+      let ald_total = 0;
+      let total_lane = 0;
+      let length_of_signal_cable = 0;
+      let saip_balance = 0;
+
+      //Transport
+      let lorry_atk = 0;
+      let lorry_m14 = 0;
+      let lorry_m16 = 0;
+      let total_mines_lorry_load = 0;
+      let lorry_marking_store = 1;
+      let lorry_sop_store = 1;
+      let lorry_navigation_store = 1;
+      let lorry_ald = 1;
+      let total_lorry = 0;
+      let lorry_units = {
+        als: {
+          atk: 225,
+          m14: 8000,
+          m16: 700,
+          marking_store: 3500,
+        },
+        two_tons: {
+          atk: 225,
+          m14: 8000,
+          m16: 700,
+          marking_store: 3500,
+        },
+        three_tons: {
+          atk: 225,
+          m14: 8000,
+          m16: 700,
+          marking_store: 3500,
+        },
+      };
+
+      // Time & Troops
+      let number_of_days = 0;
+      let mines_per_day = {
+        smlp: 500,
+        mlp: 700,
+      };
+
+      let labels = {
+        smlp: "SMLP",
+        mlp: "MLP",
+        als: "ALS",
+        two_tons: "2.5 Tons",
+        three_tons: "3.5 Tons",
+      };
 
       function back() {
         document.getElementById("input-area").style.display = "block";
@@ -280,34 +372,91 @@
         frontage = frontage || 0;
         dm16 = dm16 || 0;
         dnmm14 = dnmm14 || 0;
-        depth = depth || 0;
-        tps = tps || 0;
+        depth = depth || 0; // will be calculating default value below
+        datk = datk || 0;
+        ald = ald || 0;
+        vsl = vsl || 0;
+        isl = isl || 0;
+        transportType = transportType || "als";
+        troopType = troopType || "smlp";
 
-        m16Strips = Math.ceil(dm16 * 12);
-        nmmStrips = Math.ceil(dnmm14 / 1);
-        pureNmmStrips = Math.ceil(nmmStrips - m16Strips);
-        mixedStrip = Math.ceil(m16Strips);
-        totalStrips = Math.ceil(mixedStrip + pureNmmStrips);
+        // Mine FD
+        m16Strips = Math.ceil(dm16 / (1 / 12));
+        nmmStrips = Math.ceil(dnmm14 / (1 / 1));
+        atkStrips = Math.ceil(datk / (1 / 3));
+
+        mixedTWOStrips = Math.min(m16Strips, nmmStrips, atkStrips);
+        atkTWOStrips =
+          Math.max(m16Strips, nmmStrips, atkStrips) - mixedTWOStrips;
+        totalStrips = Math.max(m16Strips, nmmStrips, atkStrips);
+
         numberOfNmm = Math.ceil(frontage * dnmm14 * 1.1);
         numberOfM16 = Math.ceil(frontage * dm16 * 1.1);
-        saip = Math.ceil(
-          totalStrips * (tps * 2 + 2) + (totalStrips - 1) * (tps + 2) + tps * 6
-        );
-        markedTape = Math.ceil(1.1 * (frontage * (mixedStrip + pureNmmStrips)));
-        unmarkedTape = Math.ceil(1.1 * (depth * tps));
-        tapingPin = Math.ceil((markedTape + unmarkedTape) / 20);
+        numberOfatk = Math.ceil(frontage * datk * 1.1);
+
+        // SOP Stores
+        markedTape = Math.ceil((totalStrips + 1) * frontage * 1.1);
+        saip = Math.ceil((markedTape * 4) / 150);
+        tapingPin = Math.ceil(markedTape / 20);
+
+        // Marking Stores
+        depth = depth || (totalStrips - 1) * 150; //calc default value of depth in case not provided
         perimeter = Math.ceil(2 * (frontage + depth));
         laip = Math.ceil((perimeter / 12.5) * 1.1);
         barbedWire = Math.ceil(2 * perimeter * 1.1);
         barbedWireRolls = Math.ceil(barbedWire / 100);
         perimeterSign = Math.ceil((perimeter / 50) * 1.1);
-        bindingWire = Math.ceil(perimeterSign * 15);
+        bindingWire = Math.ceil((perimeterSign * 15) / 100); // divided by 100 to convert to meters
+
+        // Navigation Stores
+        safetyLane = Math.ceil(totalStrips * frontage * 1.1);
         guideTape = Math.ceil(depth + 200);
         returnGuideTape = Math.ceil(frontage + depth + 200);
-        safetyLane = Math.ceil(frontage * (totalStrips - 1));
-        totalUnmarkedTape = Math.ceil(guideTape + returnGuideTape + safetyLane);
-        navigationTapingPin = Math.ceil(totalUnmarkedTape / 20);
-        timeNoOfDays = Math.ceil((numberOfNmm + numberOfM16) / 75);
+        totalUnmarkedTape = safetyLane + (guideTape + returnGuideTape) * 1.1;
+        saipNavigation = Math.ceil(totalUnmarkedTape / 50);
+
+        // Night Sign Board
+        ssm = totalStrips;
+        esm = totalStrips;
+        total_sign_board =
+          ssm +
+          esm +
+          alarm_post +
+          rest_area +
+          regimental_aid_post +
+          store_dump +
+          vehicle_waiting_area +
+          mine_dump +
+          spare_sign_board;
+
+        // Balance Stores
+        ald_total = Math.ceil((numberOfatk * ald) / 100);
+        total_lane = Math.ceil(isl * 2);
+        length_of_signal_cable = Math.ceil(total_lane * depth * 1.1);
+        saip_balance = Math.ceil(length_of_signal_cable / 20 + total_lane * 6);
+
+        // Transport
+        lorry_atk = Math.ceil(numberOfatk / lorry_units[transportType].atk);
+        lorry_m14 = Math.ceil(numberOfNmm / lorry_units[transportType].m14);
+        lorry_m16 = Math.ceil(numberOfM16 / lorry_units[transportType].m16);
+        total_mines_lorry_load = Math.ceil(lorry_atk + lorry_m14 + lorry_m16);
+        lorry_marking_store =
+          perimeter / lorry_units[transportType].marking_store;
+        lorry_sop_store = 1;
+        lorry_navigation_store = 1;
+        lorry_ald = 1;
+        total_lorry = Math.ceil(
+          total_mines_lorry_load +
+            lorry_marking_store +
+            lorry_sop_store +
+            lorry_navigation_store +
+            lorry_ald
+        );
+
+        // Time & Troops
+        number_of_days = Math.ceil(
+          (numberOfM16 + numberOfNmm + numberOfatk) / mines_per_day[troopType]
+        );
 
         document.getElementById("output-area").style.display = "block";
         document.getElementById("input-area").style.display = "none";
@@ -316,14 +465,15 @@
           "Here are the results!";
         document.getElementById("m16Strips").textContent = m16Strips;
         document.getElementById("nmmStrips").textContent = nmmStrips;
-        document.getElementById("pureNmmStrips").textContent = pureNmmStrips;
-        document.getElementById("mixedStrip").textContent = mixedStrip;
+        document.getElementById("atkStrips").textContent = atkStrips;
+        document.getElementById("mixedTWOStrips").textContent = mixedTWOStrips;
+        document.getElementById("atkTWOStrips").textContent = atkTWOStrips;
         document.getElementById("totalStrips").textContent = totalStrips;
         document.getElementById("numberOfNmm").textContent = numberOfNmm;
         document.getElementById("numberOfM16").textContent = numberOfM16;
-        document.getElementById("saip").textContent = saip;
+        document.getElementById("numberOfatk").textContent = numberOfatk;
         document.getElementById("markedTape").textContent = markedTape;
-        document.getElementById("unmarkedTape").textContent = unmarkedTape;
+        document.getElementById("saip").textContent = saip;
         document.getElementById("tapingPin").textContent = tapingPin;
         document.getElementById("perimeter").textContent = perimeter;
         document.getElementById("laip").textContent = laip;
@@ -332,15 +482,49 @@
           barbedWireRolls;
         document.getElementById("perimeterSign").textContent = perimeterSign;
         document.getElementById("bindingWire").textContent = bindingWire;
+        document.getElementById("safetyLane").textContent = safetyLane;
         document.getElementById("guideTape").textContent = guideTape;
         document.getElementById("returnGuideTape").textContent =
           returnGuideTape;
-        document.getElementById("safetyLane").textContent = safetyLane;
         document.getElementById("totalUnmarkedTape").textContent =
           totalUnmarkedTape;
-        document.getElementById("navigationTapingPin").textContent =
-          navigationTapingPin;
-        document.getElementById("timeNoOfDays").textContent = timeNoOfDays;
+        document.getElementById("saipNavigation").textContent = saipNavigation;
+        document.getElementById("ssm").textContent = ssm;
+        document.getElementById("esm").textContent = esm;
+        document.getElementById("alarm_post").textContent = alarm_post;
+        document.getElementById("rest_area").textContent = rest_area;
+        document.getElementById("regimental_aid_post").textContent =
+          regimental_aid_post;
+        document.getElementById("store_dump").textContent = store_dump;
+        document.getElementById("vehicle_waiting_area").textContent =
+          vehicle_waiting_area;
+        document.getElementById("mine_dump").textContent = mine_dump;
+        document.getElementById("spare_sign_board").textContent =
+          spare_sign_board;
+        document.getElementById("total_sign_board").textContent =
+          total_sign_board;
+        document.getElementById("ald_total").textContent = ald_total;
+        document.getElementById("total_lane").textContent = total_lane;
+        document.getElementById("length_of_signal_cable").textContent =
+          length_of_signal_cable;
+        document.getElementById("saip_balance").textContent = saip_balance;
+        document.getElementById("lorry_atk").textContent = lorry_atk;
+        document.getElementById("lorry_m14").textContent = lorry_m14;
+        document.getElementById("lorry_m16").textContent = lorry_m16;
+        document.getElementById("total_mines_lorry_load").textContent =
+          total_mines_lorry_load;
+        document.getElementById("lorry_marking_store").textContent =
+          lorry_marking_store;
+        document.getElementById("lorry_sop_store").textContent =
+          lorry_sop_store;
+        document.getElementById("lorry_navigation_store").textContent =
+          lorry_navigation_store;
+        document.getElementById("lorry_ald").textContent = lorry_ald;
+        document.getElementById("total_lorry").textContent = total_lorry;
+        document.getElementById("transport_type").textContent =
+          labels[transportType];
+        document.getElementById("number_of_days").textContent = number_of_days;
+        document.getElementById("troop_type").textContent = labels[troopType];
       }
 
       function updateInputs() {
@@ -353,12 +537,23 @@
         dnmm14 = parseFloat(
           resolveFractionValues(document.getElementById("dnmm14").value)
         );
+        datk = parseFloat(
+          resolveFractionValues(document.getElementById("datk").value)
+        );
         depth = parseFloat(
           resolveFractionValues(document.getElementById("depth").value)
         );
-        tps = parseFloat(
-          resolveFractionValues(document.getElementById("tps").value)
+        ald = parseFloat(
+          resolveFractionValues(document.getElementById("ald").value)
         );
+        vsl = parseFloat(
+          resolveFractionValues(document.getElementById("vsl").value)
+        );
+        isl = parseFloat(
+          resolveFractionValues(document.getElementById("isl").value)
+        );
+        transportType = document.getElementById("transportType").value;
+        troopType = document.getElementById("troopType").value;
       }
 
       function validateInput(input) {
@@ -411,8 +606,13 @@
         document.getElementById("frontage").value = "";
         document.getElementById("dm16").value = "";
         document.getElementById("dnmm14").value = "";
+        document.getElementById("datk").value = "";
         document.getElementById("depth").value = "";
-        document.getElementById("tps").value = "";
+        document.getElementById("ald").value = "";
+        document.getElementById("vsl").value = "";
+        document.getElementById("isl").value = "";
+        document.getElementById("transportType").value = "als";
+        document.getElementById("troopType").value = "smlp";
         updateInputs();
       }
     </script>
@@ -580,6 +780,15 @@
           />
         </div>
         <div class="input-group">
+          <label for="datk">Density A/TK</label>
+          <input
+            id="datk"
+            type="text"
+            placeholder="Enter Density A/TK"
+            oninput="validateInput(this)"
+          />
+        </div>
+        <div class="input-group">
           <label for="depth">Depth</label>
           <input
             id="depth"
@@ -589,13 +798,46 @@
           />
         </div>
         <div class="input-group">
-          <label for="tps">TPs</label>
+          <label for="ald">ALD%</label>
           <input
-            id="tps"
+            id="ald"
             type="text"
-            placeholder="Enter TPs"
+            placeholder="Enter ALD%"
             oninput="validateInput(this)"
           />
+        </div>
+        <div class="input-group">
+          <label for="vsl">VSL</label>
+          <input
+            id="vsl"
+            type="text"
+            placeholder="Enter VSL"
+            oninput="validateInput(this)"
+          />
+        </div>
+        <div class="input-group">
+          <label for="isl">ISL</label>
+          <input
+            id="isl"
+            type="text"
+            placeholder="Enter ISL"
+            oninput="validateInput(this)"
+          />
+        </div>
+        <div class="input-group">
+          <label for="transportType">Transport Type</label>
+          <select id="transportType" onchange="updateInputs()">
+            <option selected value="als">ALS</option>
+            <option disabled value="2_5">2.5 Tons</option>
+            <option disabled value="3_5">3.5 Tons</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label for="troopType">Troop Type</label>
+          <select id="troopType" onchange="updateInputs()">
+            <option selected value="smlp">Inf SMLP</option>
+            <option value="mlp">Engr PL/MLP</option>
+          </select>
         </div>
         <div class="input-group">
           <a class="button" href="javascript:void(0)" onclick="calculate()"
@@ -619,12 +861,16 @@
             <span id="nmmStrips">0</span>
           </div>
           <div>
-            <span>PURE NMM STRIPS:</span>
-            <span id="pureNmmStrips">0</span>
+            <span>A/TK STRIPS:</span>
+            <span id="atkStrips">0</span>
           </div>
           <div>
-            <span>MIXED STRIP:</span>
-            <span id="mixedStrip">0</span>
+            <span>MIXED WITH TWO STRIP:</span>
+            <span id="mixedTWOStrips">0</span>
+          </div>
+          <div>
+            <span>A/TK WITH TWO STRIP:</span>
+            <span id="atkTWOStrips">0</span>
           </div>
           <div>
             <span>TOTAL NUMBER OF STRIPS:</span>
@@ -638,21 +884,21 @@
             <span>NUMBER OF M16:</span>
             <span id="numberOfM16">0</span>
           </div>
+          <div>
+            <span>NUMBER OF A/TK:</span>
+            <span id="numberOfatk">0</span>
+          </div>
         </div>
         <!--SOP Stores-->
         <div class="results">
           <strong>SOP STORES</strong><br /><br />
           <div>
-            <span>SAIP:</span>
-            <span id="saip">0</span>
-          </div>
-          <div>
             <span>MARKED TAPE:</span>
             <span id="markedTape">0</span>
           </div>
           <div>
-            <span>UNMARKED TAPE:</span>
-            <span id="unmarkedTape">0</span>
+            <span>SAIP:</span>
+            <span id="saip">0</span>
           </div>
           <div>
             <span>TAPING PIN:</span>
@@ -683,7 +929,7 @@
             <span id="perimeterSign">0</span>
           </div>
           <div>
-            <span>BINDING WIRE:</span>
+            <span>BINDING WIRE (IN METERS):</span>
             <span id="bindingWire">0</span>
           </div>
         </div>
@@ -691,34 +937,143 @@
         <div class="results">
           <strong>NAVIGATION PARTY STORE</strong><br /><br />
           <div>
-            <span>GUIDE TAPE:</span>
-            <span id="guideTape">0</span>
-          </div>
-
-          <div>
-            <span>RETURN GUIDE TAPE:</span>
-            <span id="returnGuideTape">0</span>
-          </div>
-
-          <div>
-            <span>SAFETY LANE:</span>
+            <span>SAFETY LANE (IN METERS):</span>
             <span id="safetyLane">0</span>
           </div>
-
           <div>
-            <span>TOTAL UNMARKED TAPE:</span>
+            <span>GUIDE TAPE (IN METERS):</span>
+            <span id="guideTape">0</span>
+          </div>
+          <div>
+            <span>RETURN GUIDE TAPE (IN METERS):</span>
+            <span id="returnGuideTape">0</span>
+          </div>
+          <div>
+            <span>TOTAL UNMARKED TAPE (IN METERS):</span>
             <span id="totalUnmarkedTape">0</span>
           </div>
           <div>
-            <span>TAPING PIN:</span>
-            <span id="navigationTapingPin">0</span>
+            <span>SAIP:</span>
+            <span id="saipNavigation">0</span>
           </div>
         </div>
-        <!--Time/No of Days-->
+
+        <!--NIGHT SIGN BOARDS -->
+        <div class="results">
+          <strong>NIGHT SIGN BOARDS</strong><br /><br />
+          <div>
+            <span>SSM:</span>
+            <span id="ssm">0</span>
+          </div>
+          <div>
+            <span>ESM:</span>
+            <span id="esm">0</span>
+          </div>
+          <div>
+            <span>ALARM POST:</span>
+            <span id="alarm_post">0</span>
+          </div>
+          <div>
+            <span>REST AREA:</span>
+            <span id="rest_area">0</span>
+          </div>
+          <div>
+            <span>REGIMENTAL AID POST:</span>
+            <span id="regimental_aid_post">0</span>
+          </div>
+          <div>
+            <span>STORE DUMP:</span>
+            <span id="store_dump">0</span>
+          </div>
+          <div>
+            <span>VEHICLE WAITING AREA:</span>
+            <span id="vehicle_waiting_area">0</span>
+          </div>
+          <div>
+            <span>MINE DUMP:</span>
+            <span id="mine_dump">0</span>
+          </div>
+          <div>
+            <span>SPARE SIGN BOARDS:</span>
+            <span id="spare_sign_board">0</span>
+          </div>
+          <div>
+            <span>TOTAL SIGN BOARDS:</span>
+            <span id="total_sign_board">0</span>
+          </div>
+        </div>
+
+        <!-- BALANCE STORES -->
+        <div class="results">
+          <strong>BALANCE STORES</strong><br /><br />
+          <div>
+            <span>ALD:</span>
+            <span id="ald_total">0</span>
+          </div>
+          <div>
+            <span>TOTAL LANES:</span>
+            <span id="total_lane">0</span>
+          </div>
+          <div>
+            <span>LENGTH OF SIGNAL CABLES (IN MINUTES):</span>
+            <span id="length_of_signal_cable">0</span>
+          </div>
+          <div>
+            <span>SAIP:</span>
+            <span id="saip_balance">0</span>
+          </div>
+        </div>
+
+        <!-- TRANSPORT -->
+        <div class="results">
+          <strong>TRANSPORT</strong><br /><br />
+          <div>
+            <span>LORRY FOR A/TK:</span>
+            <span id="lorry_atk">0</span>
+          </div>
+          <div>
+            <span>LORRY FOR M14:</span>
+            <span id="lorry_m14">0</span>
+          </div>
+          <div>
+            <span>LORRY FOR M16:</span>
+            <span id="lorry_m16">0</span>
+          </div>
+          <div>
+            <span>LORRY FOR TOTAL MINES:</span>
+            <span id="total_mines_lorry_load">0</span>
+          </div>
+          <div>
+            <span>LORRY FOR MARKING STORES:</span>
+            <span id="lorry_marking_store">0</span>
+          </div>
+          <div>
+            <span>LORRY FOR SOP STORES:</span>
+            <span id="lorry_sop_store">0</span>
+          </div>
+          <div>
+            <span>LORRY FOR NAVIGATION STORES:</span>
+            <span id="lorry_navigation_store">0</span>
+          </div>
+          <div>
+            <span>LORRY FOR ALD:</span>
+            <span id="lorry_ald">0</span>
+          </div>
+          <div>
+            <span>TOTAL LORRY (<span id="transport_type"></span>):</span>
+            <span id="total_lorry">0</span>
+          </div>
+        </div>
+
+        <!--Time & Troops-->
         <div class="results">
           <div>
-            <span><strong>TIME/NO OF DAYS:</strong></span>
-            <span id="timeNoOfDays">0</span>
+            <span
+              ><strong
+                >NUMBER OF DAYS (<span id="troop_type"></span>):</strong
+              ></span
+            >
+            <span id="number_of_days">0</span>
           </div>
         </div>
       </div>
