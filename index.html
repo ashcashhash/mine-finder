@@ -329,17 +329,17 @@
           m16: 700,
           marking_store: 3500,
         },
-        two_tons: {
-          atk: 225,
-          m14: 8000,
-          m16: 700,
-          marking_store: 3500,
+        two_point_five_tons: {
+          atk: 72,
+          m14: 2880,
+          m16: 240,
+          marking_store: 2500,
         },
         three_tons: {
-          atk: 225,
-          m14: 8000,
-          m16: 700,
-          marking_store: 3500,
+          atk: 180,
+          m14: 6400,
+          m16: 560,
+          marking_store: 3000,
         },
       };
 
@@ -354,8 +354,8 @@
         smlp: "SMLP",
         mlp: "MLP",
         als: "ALS",
-        two_tons: "2.5 Tons",
-        three_tons: "3.5 Tons",
+        two_point_five_tons: "2.5 Tons",
+        three_tons: "3 Tons",
       };
 
       function back() {
@@ -431,7 +431,7 @@
 
         // Balance Stores
         ald_total = Math.ceil((numberOfatk * ald) / 100);
-        total_lane = Math.ceil(isl * 2);
+        total_lane = Math.ceil(vsl * 2 + isl);
         length_of_signal_cable = Math.ceil(total_lane * depth * 1.1);
         saip_balance = Math.ceil(length_of_signal_cable / 20 + total_lane * 6);
 
@@ -440,8 +440,9 @@
         lorry_m14 = Math.ceil(numberOfNmm / lorry_units[transportType].m14);
         lorry_m16 = Math.ceil(numberOfM16 / lorry_units[transportType].m16);
         total_mines_lorry_load = Math.ceil(lorry_atk + lorry_m14 + lorry_m16);
-        lorry_marking_store =
-          perimeter / lorry_units[transportType].marking_store;
+        lorry_marking_store = Math.ceil(
+          perimeter / lorry_units[transportType].marking_store
+        );
         lorry_sop_store = 1;
         lorry_navigation_store = 1;
         lorry_ald = 1;
@@ -475,6 +476,7 @@
         document.getElementById("markedTape").textContent = markedTape;
         document.getElementById("saip").textContent = saip;
         document.getElementById("tapingPin").textContent = tapingPin;
+        document.getElementById("depth_resultant").textContent = depth;
         document.getElementById("perimeter").textContent = perimeter;
         document.getElementById("laip").textContent = laip;
         document.getElementById("barbedWire").textContent = barbedWire;
@@ -828,8 +830,8 @@
           <label for="transportType">Transport Type</label>
           <select id="transportType" onchange="updateInputs()">
             <option selected value="als">ALS</option>
-            <option disabled value="2_5">2.5 Tons</option>
-            <option disabled value="3_5">3.5 Tons</option>
+            <option value="two_point_five_tons">2.5 Tons</option>
+            <option value="three_tons">3 Tons</option>
           </select>
         </div>
         <div class="input-group">
@@ -908,6 +910,10 @@
         <!--Marking Stores-->
         <div class="results">
           <strong>MARKING STORES</strong><br /><br />
+          <div>
+            <span>DEPTH:</span>
+            <span id="depth_resultant">0</span>
+          </div>
           <div>
             <span>PERIMETER:</span>
             <span id="perimeter">0</span>
@@ -1026,7 +1032,8 @@
 
         <!-- TRANSPORT -->
         <div class="results">
-          <strong>TRANSPORT</strong><br /><br />
+          <strong>TRANSPORT (<span id="transport_type"></span>)</strong
+          ><br /><br />
           <div>
             <span>LORRY FOR A/TK:</span>
             <span id="lorry_atk">0</span>
@@ -1060,7 +1067,7 @@
             <span id="lorry_ald">0</span>
           </div>
           <div>
-            <span>TOTAL LORRY (<span id="transport_type"></span>):</span>
+            <span>TOTAL LORRY:</span>
             <span id="total_lorry">0</span>
           </div>
         </div>
